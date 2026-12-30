@@ -13,7 +13,8 @@ Netflix, Spotify, ChatGPT gibi dijital abonelikleri ve kira, fatura, internet gi
 - **"Ödendi" işaretleme:** Sonraki ödeme tarihi otomatik olarak bir ay/yıl ileri alınır ve ödeme geçmişine eklenir.
 - **Arama, filtre ve sıralama:** Tür, isim, tarih ve tutara göre.
 - **Hazır şablonlar:** Netflix, Spotify, Kira, Elektrik gibi kayıtlar tek dokunuşla doldurulur.
-- **Ayarlar:** Yaklaşan ödeme aralığı (3/7/14/30 gün), pasif kayıtları gösterme ve kurları yenileme. Tercihler telefonda saklanır.
+- **Ödeme hatırlatmaları:** Ödeme gününden 0, 1 veya 3 gün önce saat 10:00'da yerel bildirim gelir. Bildirime dokununca ilgili kaydın detayı açılır. Ayarlar'dan test bildirimi gönderilebilir.
+- **Ayarlar:** Yaklaşan ödeme aralığı (3/7/14/30 gün), pasif kayıtları gösterme, bildirimler ve kurları yenileme. Tercihler telefonda saklanır.
 
 ## Teknolojiler
 
@@ -25,6 +26,7 @@ Netflix, Spotify, ChatGPT gibi dijital abonelikleri ve kira, fatura, internet gi
 | Veritabanı | Cloud Firestore (gerçek zamanlı) |
 | Harici API | ExchangeRate-API (yedek: Frankfurter / ECB) |
 | Yerel depolama | AsyncStorage |
+| Bildirimler | expo-notifications (yerel, planlanmış bildirim) |
 | State yönetimi | React Context API + Hooks |
 
 ## Kurulum
@@ -77,7 +79,8 @@ src/
 │   ├── firebase.js         → Firebase başlatma (auth + db)
 │   ├── authService.js      → Giriş / kayıt / çıkış / şifre sıfırlama
 │   ├── expenseService.js   → Firestore CRUD (create, read, update, delete)
-│   └── currencyService.js  → Döviz kuru REST API
+│   ├── currencyService.js  → Döviz kuru REST API
+│   └── notificationService.js → Bildirim izni, hatırlatma planlama ve iptal
 ├── context/                → Uygulama genelinde paylaşılan state
 │   ├── AuthContext.js      → Oturum bilgisi
 │   ├── ExpenseContext.js   → Kayıtlar + CRUD fonksiyonları + kurlar
@@ -85,7 +88,8 @@ src/
 ├── hooks/                  → Özel (custom) hook'lar
 │   ├── useExchangeRates.js → Kur çekme + önbellek
 │   ├── useExpenseStats.js  → İstatistik hesaplama (useMemo)
-│   └── usePersistentState.js → AsyncStorage'a kaydedilen useState
+│   ├── usePersistentState.js → AsyncStorage'a kaydedilen useState
+│   └── usePaymentReminders.js → Kayıtlar değişince hatırlatmaları yeniden planlar
 ├── navigation/
 │   ├── AppNavigator.js     → Stack: giriş akışı / ana akış
 │   └── MainTabs.js         → Alt sekmeler: Özet, Giderlerim, Ayarlar
@@ -98,7 +102,7 @@ src/
 │   ├── AppButton, FormInput, ChipGroup, OptionPickerModal
 │   ├── ExpenseCard, StatCard, CategoryBreakdown
 │   └── EmptyState, LoadingView, SectionHeader
-├── utils/                  → Saf yardımcı fonksiyonlar (tarih, para, doğrulama, istatistik)
+├── utils/                  → Saf yardımcı fonksiyonlar (tarih, para, doğrulama, istatistik, hatırlatma)
 └── constants/              → Tema (renkler, boşluklar) ve seçenekler (kategoriler vb.)
 ```
 

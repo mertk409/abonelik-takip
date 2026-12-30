@@ -1,4 +1,5 @@
 // Giriş yaptıktan sonraki alt sekme (bottom tab) menüsü: Özet, Giderlerim, Ayarlar.
+// Ödeme hatırlatma bildirimleri de burada başlatılır.
 
 import { Pressable } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -6,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import DashboardScreen from '../screens/DashboardScreen';
 import ExpenseListScreen from '../screens/ExpenseListScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import usePaymentReminders from '../hooks/usePaymentReminders';
 import { COLORS } from '../constants/theme';
 
 const Tab = createBottomTabNavigator();
@@ -17,6 +19,9 @@ const TAB_ICONS = {
 };
 
 export default function MainTabs() {
+  // Giriş yapılmışken ödeme hatırlatmalarını yönetir (çıkışta hepsini iptal eder)
+  usePaymentReminders();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({

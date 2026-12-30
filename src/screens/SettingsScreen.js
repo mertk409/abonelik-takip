@@ -1,4 +1,4 @@
-// Ayarlar ekranı: profil, tercihler, döviz kurları, hakkında ve çıkış.
+// Ayarlar ekranı: profil, tercihler, bildirimler, döviz kurları, hakkında ve çıkış.
 
 import { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -8,7 +8,8 @@ import { useExpenses } from '../context/ExpenseContext';
 import { usePreferences } from '../context/PreferencesContext';
 import ChipGroup from '../components/ChipGroup';
 import AppButton from '../components/AppButton';
-import { UPCOMING_DAY_OPTIONS } from '../constants/options';
+import { REMINDER_DAY_OPTIONS, UPCOMING_DAY_OPTIONS } from '../constants/options';
+import { requestNotificationPermission, sendTestNotification } from '../services/notificationService';
 import { formatMoney } from '../utils/money';
 import { COLORS, FONT, RADIUS, SHADOW, SPACING } from '../constants/theme';
 
@@ -22,10 +23,53 @@ const formatDateTime = (iso) => {
 export default function SettingsScreen() {
   const { user, logout } = useAuth();
   const { expenses, exchange } = useExpenses();
-  const { upcomingDays, setUpcomingDays, showInactive, setShowInactive } = usePreferences();
+  const {
+    upcomingDays,
+    setUpcomingDays,
+    showInactive,
+    setShowInactive,
+    remindersEnabled,
+    setRemindersEnabled,
+    reminderDaysBefore,
+    setReminderDaysBefore,
+  } = usePreferences();
   const [aboutVisible, setAboutVisible] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
 
   const dayOptions = UPCOMING_DAY_OPTIONS.map((d) => ({ value: d, label: `${d} gün` }));
+
+  const showPermissionAlert = () =>
+    Alert.alert(
+      'Bildirim izni yok',
+      'Telefonun Ayarlar uygulamasından bu uygulamaya (Expo Go) bildirim izni verip tekrar dene.'
+    );
+
+  // Hatırlatmalar açılırken önce bildirim izni istenir
+  const handleToggleReminders = async (value) => {
+    if (!value) {
+      setRemindersEnabled(false);
+      return;
+    }
+    const granted = await requestNotificationPermission();
+    if (granted) setRemindersEnabled(true);
+    else showPermissionAlert();
+  };
+
+  const handleTestNotification = async () => {
+    setSendingTest(true);
+    try {
+      if (!(await requestNotificationPermission())) {
+        showPermissionAlert();
+        return;
+      }
+      await sendTestNotification();
+      Alert.alert('Test bildirimi', '5 saniye içinde bir bildirim gelecek.');
+    } catch {
+      Alert.alert('Hata', 'Bildirim gönderilemedi.');
+    } finally {
+      setSendingTest(false);
+    }
+  };
 
   const handleLogout = () => {
     Alert.alert('Çıkış yap', 'Hesabından çıkış yapmak istediğine emin misin?', [
@@ -69,6 +113,47 @@ export default function SettingsScreen() {
             thumbColor={COLORS.white}
           />
         </View>
+      </View>
+
+      {/* Bildirimler */}
+      <Text style={styles.sectionTitle}>Bildirimler</Text>
+      <View style={styles.card}>
+        <View style={styles.switchRow}>
+          <View style={styles.flex}>
+            <Text style={styles.itemTitle}>Ödeme hatırlatmaları</Text>
+            <Text style={styles.itemHint}>
+              {"Ödeme günü yaklaşınca saat 10:00'da bildirim gelsin."}
+            </Text>
+          </View>
+          <Switch
+            value={remindersEnabled}
+            onValueChange={handleToggleReminders}
+            trackColor={{ true: COLORS.primary, false: COLORS.border }}
+            thumbColor={COLORS.white}
+          />
+        </View>
+
+        {remindersEnabled ? (
+          <>
+            <View style={styles.divider} />
+            <Text style={styles.itemTitle}>Ne zaman hatırlatılsın?</Text>
+            <ChipGroup
+              options={REMINDER_DAY_OPTIONS}
+              selected={reminderDaysBefore}
+              onSelect={setReminderDaysBefore}
+              style={styles.chips}
+            />
+          </>
+        ) : null}
+
+        <AppButton
+          title="Test bildirimi gönder"
+          icon="notifications-outline"
+          variant="secondary"
+          onPress={handleTestNotification}
+          loading={sendingTest}
+          style={styles.refreshButton}
+        />
       </View>
 
       {/* Döviz kurları (API) */}
@@ -126,7 +211,7 @@ export default function SettingsScreen() {
             <Text style={styles.modalVersion}>Sürüm 1.0.0 · Geliştiren: Mert</Text>
             <Text style={styles.modalText}>
               {'Sabit giderlerini ve dijital aboneliklerini tek yerden takip etmen için geliştirildi. ' +
-                "React Native (Expo), Firebase Authentication, Cloud Firestore ve döviz kuru API'si kullanır."}
+                "React Native (Expo), Firebase Authentication, Cloud Firestore, döviz kuru API'si ve yerel bildirimler kullanır."}
             </Text>
             <AppButton title="Kapat" onPress={() => setAboutVisible(false)} style={styles.modalButton} />
           </View>

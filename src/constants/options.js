@@ -34,6 +34,13 @@ export const CURRENCIES = [
 
 export const UPCOMING_DAY_OPTIONS = [3, 7, 14, 30];
 
+// Ödeme hatırlatması ödemeden kaç gün önce gelsin (0 = ödeme günü)
+export const REMINDER_DAY_OPTIONS = [
+  { value: 0, label: 'Ödeme günü' },
+  { value: 1, label: '1 gün önce' },
+  { value: 3, label: '3 gün önce' },
+];
+
 // Yeni kayıt eklerken tek dokunuşla doldurulabilen hazır şablonlar.
 // Fiyatlar sık değiştiği için tutar bilerek boş bırakılır.
 export const PRESETS = [
