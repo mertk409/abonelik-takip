@@ -63,10 +63,11 @@ npx expo start
 - Aynı ağda değilsen ya da bağlanamıyorsan: önce `npx expo login` ile Expo hesabına giriş yap, sonra `npx expo start --tunnel`
 - Android emülatör için: `npx expo start` komutunu çalıştırdıktan sonra `a` tuşuna bas.
 
-### Kod kontrolü
+### Kod kontrolü ve testler
 
 ```bash
-npm run lint
+npm run lint   # ESLint ile statik kod analizi
+npm test       # src/utils hesaplama fonksiyonlarının birim testleri
 ```
 
 ## Klasör yapısı
@@ -74,7 +75,7 @@ npm run lint
 ```
 App.js                      → Giriş noktası, Context Provider'lar
 src/
-├── config/firebaseConfig.js → Firebase ayarları (sen dolduracaksın)
+├── config/firebaseConfig.js → Firebase bağlantı ayarları
 ├── services/               → Dış dünya ile konuşan katman
 │   ├── firebase.js         → Firebase başlatma (auth + db)
 │   ├── authService.js      → Giriş / kayıt / çıkış / şifre sıfırlama
@@ -104,6 +105,7 @@ src/
 │   └── EmptyState, LoadingView, SectionHeader
 ├── utils/                  → Saf yardımcı fonksiyonlar (tarih, para, doğrulama, istatistik, hatırlatma)
 └── constants/              → Tema (renkler, boşluklar) ve seçenekler (kategoriler vb.)
+tests/                      → Birim testleri (npm test)
 ```
 
 ## Firestore veri modeli
